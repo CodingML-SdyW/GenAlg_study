@@ -2,13 +2,16 @@ import random as rd
 from collections import namedtuple
 
 def question(x, y, z, *, answer=15):
-	x**=701
+	x**=7
 	y*=x
-	z/=x
-	return 81*x**y + z**x + x*y*z - answer
+	z-=x
+	return 8*x*y + z*x + x*y*z - answer
 
-def simple_question(*args, answer=10):
+def simple_question(*args, answer=50):
 	return sum(args) - answer
+
+def test_question(x,y,z):
+	return 6*x**3 + 9*y**2 + 90*z - 25
 
 def fitness(question:Callable, *args, **kwargs) -> float:
 	answer = question(*args, **kwargs)
@@ -32,22 +35,21 @@ def best_solutions(question, solutions, survival_rate=0.1, print_round=None) -> 
 	output_size = int(len(solutions)*survival_rate)
 	return output[:output_size]
 
-def next_gen_sols(ranked_sols, output_size, mutation=1.01) -> list:
+def next_gen_sols(ranked_sols, output_size, mutation=0.0001) -> list:
 	good_x = [sol[0] for sol in ranked_sols]
 	good_y = [sol[1] for sol in ranked_sols]
 	good_z = [sol[2] for sol in ranked_sols]
-	new_sols = [(rd.choice(good_x)*rd.uniform(-mutation, mutation),
-	             rd.choice(good_y)*rd.uniform(-mutation, mutation),
-				 rd.choice(good_z)*rd.uniform(-mutation, mutation))
+	new_sols = [(rd.choice(good_x)*rd.uniform(1-mutation, 1+mutation),
+	             rd.choice(good_y)*rd.uniform(1-mutation, 1+mutation),
+				 rd.choice(good_z)*rd.uniform(1-mutation, 1+mutation))
 	            for _ in range(output_size)]
 	return new_sols
 
 class GenAlg:
-	def __init__(s, question, args:tuple, sol_size=10000, sol_range=10000, round_survival=1.1, **kwargs):
-		s.solutions = [tuple(rd.uniform(-sol_range, sol_range) for _ in args)
+	def __init__(s, question, total_args:int, sol_size=10_000, sol_range=10_000, round_survival=0.1, **kwargs):
+		s.solutions = [tuple(rd.uniform(-sol_range, sol_range) for _ in range(total_args))
 		               for _ in range(sol_size)]
 		s.question = question
-		s.args = args
 		s.kwargs = kwargs
 		s.sol_size = sol_size
 		s.round_survival = round_survival
@@ -65,6 +67,6 @@ class GenAlg:
 			s.solutions = next_gen_sols(best_sols,
 										output_size=s.sol_size)
 
-gen = GenAlg(simple_question, (10, 15, 20))
-ans = gen()
+gen = GenAlg(question, 3)
+ans = gen(7)
 print(ans)
