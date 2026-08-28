@@ -1,3 +1,5 @@
 .venv/
 .idea/
 __pycache__/copy.cpython-314.pyc
+buffer.py
+data/
