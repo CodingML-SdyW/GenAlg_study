@@ -34,41 +34,14 @@ def create_and_update_tables(data:list|dict,
 		IF NOT EXISTS
 		{table_name} (
 			{'id VARCHAR PRIMARY KEY,' if primary_key else ''}
-			{f'{foreign_key.column_name} VARCHAR, FOREIGN KEY ({foreign_key.column_name} REFERENCES {foreign_key.table_name} (id))'
-				if foreign_key else ''}
+			{f'{foreign_key.column_name} VARCHAR,' if foreign_key else ''}
 			)
 	""")
 
-	if primary_key and not foreign_key:
-		database_connection.execute(f"""
-			CREATE TABLE 
-			IF NOT EXISTS
-			{table_name} (
-				id VARCHAR PRIMARY KEY
-				)
-		""")
-
-	elif primary_key and foreign_key:
-		database_connection.execute(f"""
-			CREATE TABLE 
-			IF NOT EXISTS
-			{table_name} (
-				id VARCHAR PRIMARY KEY,
-				{foreign_key.column_name} VARCHAR, 
-				FOREIGN KEY ({foreign_key.column_name} 
-				REFERENCES {foreign_key.table_name} (id))
-				)
-		""")
-
-	elif foreign_key and not primary_key:
-		database_connection.execute(f"""
-			CREATE TABLE 
-			IF NOT EXISTS
-			{table_name} (
-				{foreign_key.column_name} VARCHAR, 
-				FOREIGN KEY ({foreign_key.column_name} 
-				REFERENCES {foreign_key.table_name} (id))
-				)
+	for key, value in polars_df.items():
+		if key in database_connection.sql(f"""
+		DESCRIBE {table_name}
+		SELECT column_name)
 		""")
 
 create_and_update_tables(batch['events'],
